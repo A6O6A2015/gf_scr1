@@ -281,12 +281,13 @@ run_verilator: $(test_info)
 	printf "" > $(test_results);
 	cd $(bld_dir); \
 	echo $(top_module) | tee $(sim_results); \
+	/usr/bin/time -f "\n========== Simulation performance ==========\nReal time: %e s\nCPU time: %U s\nSystem time: %S s\nCPU usage: %P\nMax memory: %M KB\n============================================" \
 	$(bld_dir)/verilator/V$(top_module) \
 	+test_info=$(test_info) \
 	+test_results=$(test_results) \
 	+imem_pattern=$(imem_pattern) \
 	+dmem_pattern=$(dmem_pattern) \
-	$(VERILATOR_OPTS) | tee -a $(sim_results) ;\
+	$(VERILATOR_OPTS) 2>&1 | tee -a $(sim_results) ;\
 	printf "Simulation performed on $$(verilator -version) \n" ;\
 	printf "                          Test               | build | simulation \n" ; \
 	printf "$$(cat $(test_results)) \n"
