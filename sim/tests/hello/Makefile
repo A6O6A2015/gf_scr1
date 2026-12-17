@@ -15,6 +15,11 @@ include $(inc_dir)/common.mk
 BENCH ?= none
 BENCH_ITERS ?= 10000
 
+
+# MODE=SW software RS mul
+# MODE=HW hardwar RS mul
+MODE ?= SW
+
 RISCV_CXX ?= $(patsubst %gcc,%g++,$(RISCV_GCC))
 
 CXXFLAGS := $(FLAGS) $(EXT_CFLAGS) \
@@ -36,6 +41,13 @@ else ifneq ($(BENCH),none)
     $(error Unknown BENCH mode: $(BENCH))
 endif
 
+ifeq ($(MODE),HW)
+    CXXFLAGS += -DHW
+else ifeq ($(MODE),SW)
+    CXXFLAGS += -DSW
+endif
+
+
 cpp_objs := $(addprefix $(bld_dir)/,$(patsubst %.cpp,%.o,$(cpp_src)))
 
 # Force recompilation when benchmark mode changes.
@@ -46,8 +58,14 @@ $(BENCH_STAMP):
 	rm -f $(bld_dir)/.bench-*
 	touch $@
 
-# C++ compilation
-$(bld_dir)/%.o: %.cpp $(BENCH_STAMP)
+MODE_STAMP := $(bld_dir)/.mode-$(MODE)
+
+$(MODE_STAMP):
+	mkdir -p $(bld_dir)
+	rm -f $(bld_dir)/.mode-*
+	touch $@
+
+$(bld_dir)/%.o: %.cpp $(BENCH_STAMP) $(MODE_STAMP)
 	$(RISCV_CXX) $(CXXFLAGS) -c $(incs) $< -o $@
 
 # Link C and C++ objects
@@ -71,4 +89,5 @@ clean:
 	      $(bld_dir)/hello.elf \
 	      $(bld_dir)/hello.hex \
 	      $(bld_dir)/hello.dump \
-	      $(bld_dir)/.bench-*
+	      $(bld_dir)/.bench-* \
+	      $(bld_dir)/.mode-*

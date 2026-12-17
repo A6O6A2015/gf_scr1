@@ -281,7 +281,7 @@ run_verilator: $(test_info)
 	printf "" > $(test_results);
 	cd $(bld_dir); \
 	echo $(top_module) | tee $(sim_results); \
-	/usr/bin/time -f "\n========== Simulation performance ==========\nReal time: %e s\nCPU time: %U s\nSystem time: %S s\nCPU usage: %P\nMax memory: %M KB\n============================================" \
+	/usr/bin/time -f "\n========== Simulation performance ==========\nReal time: %e s\nCPU time: %U s\nSystem time: %S s\nCPU usage: %P\nMax memory: %M KB\n============================================" >> /mnt/c/Users/pavel/projects/soft-core/gf_scr1/stat.txt \
 	$(bld_dir)/verilator/V$(top_module) \
 	+test_info=$(test_info) \
 	+test_results=$(test_results) \

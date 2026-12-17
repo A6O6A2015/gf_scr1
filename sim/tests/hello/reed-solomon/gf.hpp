@@ -15,6 +15,19 @@
 #define assert(dummy)
 #endif
 
+#define GF256_ACCEL_BASE 0x40000000UL
+
+#define GF256_REG_A \
+    (*(volatile uint32_t *)(GF256_ACCEL_BASE + 0x00))
+
+#define GF256_REG_B \
+    (*(volatile uint32_t *)(GF256_ACCEL_BASE + 0x04))
+
+#define GF256_REG_RESULT \
+    (*(volatile uint32_t *)(GF256_ACCEL_BASE + 0x08))
+
+
+
 
 namespace RS {
 
@@ -88,12 +101,19 @@ inline uint8_t sub(uint8_t x, uint8_t y) {
  * @param x - left operand
  * @param y - right operand
  * @return x * y */
-inline uint8_t mul(uint16_t x, uint16_t y){
+#ifdef HW
+inline uint8_t mul(uint8_t x, uint8_t y) {
+    GF256_REG_A = x;
+    GF256_REG_B = y;
+    return (uint8_t)(GF256_REG_RESULT & 0xFF);
+}
+#else
+inline uint8_t mul(uint8_t x, uint8_t y) {
     if (x == 0 || y == 0)
         return 0;
     return exp[(log[x] + log[y]) % 255];
 }
-
+#endif
 /* @brief Division in Galois Fields
  * @param x - dividend
  * @param y - divisor
